@@ -5,13 +5,14 @@ import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstati
 
 // 1) Replace these values with your Firebase Web App configuration.
 const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyDV6TpDPGNNpq_sV52_qChKp3VmNm58v8s",
+  authDomain: "al-kiswah-d97f6.firebaseapp.com",
+  projectId: "al-kiswah-d97f6",
+  storageBucket: "al-kiswah-d97f6.firebasestorage.app",
+  messagingSenderId: "888035879897",
+  appId: "1:888035879897:web:bcce6232dbd73644ee87c8"
 };
+
 const configured = !Object.values(firebaseConfig).some(v => v.startsWith("PASTE_"));
 const $ = id => document.getElementById(id);
 const show = (id, yes=true) => $(id).classList.toggle("hidden", !yes);
