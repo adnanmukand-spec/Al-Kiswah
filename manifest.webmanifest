@@ -1,0 +1,17 @@
+{
+  "name": "Al-Kiswah ★",
+  "short_name": "Al-Kiswah",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f3eb",
+  "theme_color": "#18372f",
+  "description": "A private shared space for two people.",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

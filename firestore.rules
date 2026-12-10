@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMember(spaceId) {
+      return signedIn() &&
+        request.auth.token.email in
+        get(/databases/$(database)/documents/spaces/$(spaceId)).data.memberEmails;
+    }
+    match /spaces/{spaceId} {
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.auth.token.email in request.resource.data.memberEmails;
+      allow read: if isMember(spaceId);
+      allow update: if isMember(spaceId) ||
+        (signedIn() && request.auth.token.email in resource.data.memberEmails
+          && request.resource.data.memberEmails == resource.data.memberEmails
+          && request.resource.data.ownerUid == resource.data.ownerUid);
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      match /{subcollection}/{documentId} {
+        allow read, create, update, delete: if isMember(spaceId);
+      }
+    }
+    match /profiles/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}

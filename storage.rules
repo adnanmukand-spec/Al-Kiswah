@@ -1,0 +1,15 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isMember(spaceId) {
+      return request.auth != null &&
+        request.auth.token.email in
+        firestore.get(/databases/(default)/documents/spaces/$(spaceId)).data.memberEmails;
+    }
+    match /spaces/{spaceId}/{fileName} {
+      allow read: if isMember(spaceId);
+      allow write: if isMember(spaceId)
+        && request.resource.size < 10 * 1024 * 1024;
+    }
+  }
+}

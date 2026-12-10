@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#18372f">
+  <meta name="description" content="A private shared space for two people to plan and complete tasks together.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <title>Al-Kiswah ★</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brandmark">★</div><div><strong>Al-Kiswah</strong><small>OUR SHARED SPACE</small></div></div>
+    <button id="signOutBtn" class="text-btn hidden">Sign out</button>
+  </header>
+
+  <main>
+    <section id="welcome" class="panel welcome">
+      <div class="eyebrow">A LITTLE MORE IN SYNC</div>
+      <h1>Plan together.<br><em>Grow together.</em></h1>
+      <p>A private space for your tasks, plans, shopping and important moments.</p>
+      <button id="googleBtn" class="primary wide">Continue with Google</button>
+      <p class="fine">Your shared workspace is private to the two Google accounts you invite.</p>
+    </section>
+
+    <section id="setup" class="panel hidden">
+      <div class="eyebrow">FIRST-TIME SETUP</div>
+      <h2>Create your shared space</h2>
+      <p class="muted">Sign in with your Google account, then enter your wife's Google email address. She will use the same app and sign in with that account.</p>
+      <label>Your shared space name<input id="spaceName" value="Our Home" maxlength="40"></label>
+      <label>Wife's Google email<input id="partnerEmail" type="email" placeholder="name@gmail.com" autocomplete="email"></label>
+      <button id="createSpaceBtn" class="primary wide">Create shared space</button>
+      <div class="fine" style="text-align:center;margin:16px 0">— OR JOIN A SPACE —</div>
+      <label>Invitation code<input id="joinCode" placeholder="Enter the code shared with you" autocapitalize="off"></label>
+      <button id="joinSpaceBtn" class="primary wide">Join shared space</button>
+      <p id="setupMsg" class="message"></p>
+    </section>
+
+    <section id="app" class="hidden">
+      <div class="hello">
+        <div><div class="eyebrow" id="todayLabel">YOUR SHARED SPACE</div><h1 id="spaceTitle">Our Home</h1><p id="userLabel" class="muted"></p></div>
+        <div class="avatar">★</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="doneCount">0</b><span>Completed</span></div>
+        <div class="stat"><b id="pendingCount">0</b><span>Pending</span></div>
+        <div class="stat"><b id="totalCount">0</b><span>Total tasks</span></div>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="tasks">Tasks</button>
+        <button class="tab" data-tab="shopping">Shopping</button>
+        <button class="tab" data-tab="reports">Reports</button>
+        <button class="tab" data-tab="files">Files</button>
+      </nav>
+
+      <section id="tasksPane" class="pane">
+        <div class="section-head"><h2>Our tasks</h2><button id="addTaskToggle" class="round-add">+</button></div>
+        <div id="taskForm" class="form-card hidden">
+          <label>Task title<input id="taskTitle" placeholder="What needs to be done?"></label>
+          <div class="two">
+            <label>Assigned to<select id="taskAssignee"><option value="both">Both</option><option value="me">Me</option><option value="partner">Wife</option></select></label>
+            <label>Priority<select id="taskPriority"><option>Normal</option><option>High</option><option>Low</option></select></label>
+          </div>
+          <div class="two">
+            <label>Due date<input id="taskDue" type="date"></label>
+            <label>Repeat<select id="taskRepeat"><option value="none">No repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>
+          </div>
+          <label>Notes (optional)<textarea id="taskNotes" rows="2" placeholder="Add details..."></textarea></label>
+          <button id="saveTaskBtn" class="primary wide">Save task</button>
+          <p id="taskMsg" class="message"></p>
+        </div>
+        <div class="filters"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="open">Pending</button><button class="filter" data-filter="done">Completed</button></div>
+        <div id="taskList" class="list"><div class="empty">Your shared task list will appear here.</div></div>
+      </section>
+
+      <section id="shoppingPane" class="pane hidden">
+        <div class="section-head"><h2>Shopping list</h2></div>
+        <div class="inline-add"><input id="shoppingInput" placeholder="Add grocery or item..."><button id="addShoppingBtn" class="primary">Add</button></div>
+        <div id="shoppingList" class="list"></div>
+      </section>
+
+      <section id="reportsPane" class="pane hidden">
+        <div class="section-head"><h2>Monthly progress</h2></div>
+        <div class="report-card"><div class="eyebrow">THIS MONTH</div><div class="report-number" id="monthlyPercent">0%</div><p id="monthlySummary" class="muted">Complete tasks together to see your progress.</p><div class="progress"><span id="monthlyBar"></span></div></div>
+        <div class="report-card"><h3>Shared activity</h3><p class="muted">Task completion is reflected here as your shared list updates.</p><div id="activityList" class="activity"></div></div>
+      </section>
+
+      <section id="filesPane" class="pane hidden">
+        <div class="section-head"><h2>Important files</h2></div>
+        <div class="form-card">
+          <label>Choose a photo or document<input id="fileInput" type="file" accept="image/*,.pdf,.doc,.docx,.txt" /></label>
+          <button id="uploadBtn" class="primary wide">Upload to shared space</button>
+          <p class="fine">Only upload documents and photos you both have permission to share. Storage must be enabled in your Firebase project.</p>
+          <p id="fileMsg" class="message"></p>
+        </div>
+        <div id="fileList" class="list"></div>
+      </section>
+    </section>
+    <div id="globalMsg" class="global-message"></div>
+  </main>
+  <footer>Al-Kiswah ★ <span>Made for two, built for togetherness.</span></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
