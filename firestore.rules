@@ -1,28 +1,40 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function isMember(spaceId) {
-      return signedIn() &&
-        request.auth.token.email in
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function member(spaceId) {
+      return verified() && request.auth.token.email in
         get(/databases/$(database)/documents/spaces/$(spaceId)).data.memberEmails;
     }
     match /spaces/{spaceId} {
-      allow create: if signedIn()
+      allow create: if verified()
         && request.resource.data.ownerUid == request.auth.uid
-        && request.auth.token.email in request.resource.data.memberEmails;
-      allow read: if isMember(spaceId);
-      allow update: if isMember(spaceId) ||
-        (signedIn() && request.auth.token.email in resource.data.memberEmails
-          && request.resource.data.memberEmails == resource.data.memberEmails
-          && request.resource.data.ownerUid == resource.data.ownerUid);
-      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+        && request.resource.data.memberEmails is list
+        && request.resource.data.memberEmails.size() == 2
+        && request.resource.data.memberEmails[0] != request.resource.data.memberEmails[1]
+        && request.auth.token.email in request.resource.data.memberEmails
+        && request.resource.data.memberUids == [request.auth.uid];
+      allow get: if member(spaceId);
+      // Existing app joins via arrayUnion(current uid); no changes to owner/emails/space name.
+      allow update: if member(spaceId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids'])
+        && request.resource.data.memberUids is list
+        && request.resource.data.memberUids.size() <= 2
+        && request.resource.data.memberUids.toSet() ==
+           resource.data.memberUids.toSet().union([request.auth.uid].toSet());
+      allow delete: if false;
       match /{subcollection}/{documentId} {
-        allow read, create, update, delete: if isMember(spaceId);
+        allow read, write: if member(spaceId)
+          && subcollection in ['tasks','shopping','files'];
       }
     }
     match /profiles/{uid} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read: if verified() && request.auth.uid == uid;
+      allow create, update: if verified() && request.auth.uid == uid
+        && request.resource.data.spaceId is string
+        && member(request.resource.data.spaceId);
     }
   }
 }
